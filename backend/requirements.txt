@@ -1,0 +1,13 @@
+# Candidate runtime dependencies installed and import-checked on Windows/Python 3.14.10.
+# Direct dependency pins; the full resolver output will be locked after local validation.
+fastapi==0.168.3
+uvicorn==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+alembic==1.20.1
+pyodbc==5.5.0
+httpx==0.29.0
+qdrant-client==1.20.1
+pwdlib[argon2]==0.4.2
+PyJWT==2.15.1
