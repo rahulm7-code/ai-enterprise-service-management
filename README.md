@@ -1,6 +1,6 @@
 # ServiceFlow AI
 
-AI-Powered Enterprise Service Management \& Intelligent Automation
+AI-Powered Enterprise Service Management & Intelligent Automation
 
 **Professional portfolio — Project 5 | Development in progress**
 
@@ -17,8 +17,8 @@ The intended solution combines an incident-management API and interface, determi
 |Milestone|Status|
 |-|-|
 |Phase 0 — Environment and feasibility checks|Verified on the developer's Windows environment|
-|Phase 1 — Repository and application foundation|Locally implemented and verified; publication pending|
-|Phase 2 — Business requirements and solution design|Planned|
+|Phase 1 — Repository and application foundation|Implemented, locally verified and published (`0aec01b`)|
+|Phase 2 — Business requirements and solution design|Design baseline documented; business implementation not started|
 |Phase 3 — Application core and data model|Planned|
 |Phase 4 — Business rules and workflow automation|Planned|
 |Phase 5 — LLM integration and intelligent triage|Planned|
@@ -43,6 +43,15 @@ Successful feasibility experiments are documented in [environment validation](do
 
 The system will begin as a modular monolith. AI recommendations must be validated; authorized application services and human decision-makers retain control over official business outcomes.
 
+## Requirements and solution design
+
+- [Business requirements and V1 acceptance baseline](docs/business/business-requirements.md) — incident lifecycle, permissions, priority/routing policy and release boundaries.
+- [Domain model and data dictionary](docs/architecture/domain-model.md) — SQL entities, policy versioning, concurrency, knowledge approval and AI audit records.
+- [Application architecture and API contracts](docs/architecture/application-design.md) — modular backend, authorization, workflow endpoints and local AI integration boundaries.
+- [Requirements traceability and acceptance test plan](docs/testing/requirements-traceability.md) — 13 functional and 6 non-functional requirements mapped to 37 planned test scenarios.
+
+The Phase 2 documents define the proposed implementation and acceptance baseline. They are design artifacts, not evidence that the business features or acceptance tests have been implemented or passed. Phase 3 begins with a separate ServiceFlowAI SQL Server database, migrations and the authenticated incident API.
+
 ## Initial backend setup (Windows CMD)
 
 From the repository root:
@@ -50,7 +59,7 @@ From the repository root:
 ```cmd
 cd backend
 py -3.14 -m venv .venv
-.venv\\Scripts\\activate.bat
+.venv\Scripts\activate.bat
 python -m pip install --only-binary=:all: -r requirements-lock-windows.txt
 python -m pip check
 python -m pytest -q
@@ -68,40 +77,22 @@ Open http://127.0.0.1:8000/docs for the interactive API documentation.
 
 The health endpoint is a **process liveness check** only. It intentionally does not imply that SQL Server, Ollama or Qdrant are ready. Dependency readiness checks will be introduced when those services are wired into the application.
 
-The Windows dependency lock records the resolved dependencies
+The Windows dependency lock records the resolved dependencies verified under Python 3.14.10. Direct application and development dependencies are maintained separately in `requirements.txt` and `requirements-dev.txt`.
 
-verified under Python 3.14.10. Direct application and development
-
-dependencies are maintained separately in requirements.txt and
-
-requirements-dev.txt.
-
-
-
-\## Phase 1 — Implementation verification
-
-
+## Phase 1 — Implementation verification
 
 | Validation | Result |
-
 | --- | --- |
-
 | Python environment | Python 3.14.10 |
-
 | Dependency consistency | No broken requirements |
-
 | Automated API tests | 2 passed |
-
 | Ruff code quality | All checks passed |
-
 | Live health endpoint | Successfully verified |
-
 | OpenAPI / Swagger UI | Successfully verified |
+| GitHub publication | Commit `0aec01b` on `main` |
 
-
-
-The initial application foundation has been implemented and validated locally. Business workflows, database persistence, AI integration and frontend functionality will be introduced in subsequent phases.
+Known maintenance item: Starlette TestClient reported an HTTPX deprecation warning. The initial application foundation has been implemented and validated locally; business workflows, database persistence, AI integration and frontend functionality remain planned.
 
 ## Project continuity
 
-See [PROJECT\_CHECKPOINT.md](PROJECT_CHECKPOINT.md) for verified progress, planned releases, decisions, and the next development step.
+See [PROJECT_CHECKPOINT.md](PROJECT_CHECKPOINT.md) for verified progress, planned releases, decisions, and the next development step.

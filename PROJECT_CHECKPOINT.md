@@ -1,7 +1,7 @@
 # PROJECT_CHECKPOINT — Project 5: ServiceFlow AI
 
 **Last recorded:** 2026-12-22
-**Current milestone:** Phase 1 — locally verified; GitHub publication pending
+**Current milestone:** Phase 2 — design baseline; next: Phase 3.1 database foundation
 **Repository:** https://github.com/rahulm7-code/ai-enterprise-service-management
 **Branch:** main
 
@@ -27,15 +27,18 @@ Project 5 is independent of the Fabric dependency. It is intended as a governed 
 - [x] Qdrant in-memory retrieval and approved-status metadata filtering.
 - [x] Node.js 24 LTS / npm / npx and Vite engine compatibility.
 - [x] Local Git repository initialized on main; origin fetch/push URLs configured as reported by the user.
-- [x ] Phase 1: scaffold placed in local repository.
-- [ ] Create project-local Python virtual environment, install pinned candidate dependencies and verify them.
-- [ ] Run automated API tests and lint.
-- [ ] Run API server and verify HTTP liveness endpoint manually.
-- [ ] Record actual results and resolved dependency lock.
-- [ ] Create first commit, push, and verify GitHub publication.
-- [ ] Phase 2: business requirements and solution design.
+- [x] Phase 1: scaffold placed in local repository.
+- [x] Create project-local Python virtual environment, install pinned candidate dependencies and verify them.
+- [x] Run automated API tests and lint.
+- [x] Run API server and verify HTTP liveness endpoint manually.
+- [x] Record actual results and resolved dependency lock.
+- [x] Create first commit, push, and verify GitHub publication.
+- [x] Phase 2: business requirements, domain model, application/API design and acceptance traceability prepared.
+- [ ] Confirm Phase 2 staged file list, review Git diff and publish baseline.
+- [ ] Phase 3.1: database foundation, configuration, migrations and repeatable seeds.
+- [ ] Phase 3.2: authenticated incident API, lifecycle and audit.
 
-Git origin configuration does not prove remote connectivity or publication. No commit or push has yet been reported for Project 5. The files in the foundation bundle are proposed source files, not verified application implementation until the developer runs them.
+Phase 1 publication verified by the developer's push and clean synced status: `0aec01b` on `main`. The Phase 2 design documents define proposed V1 behavior; no business implementation or test pass is claimed. Confirm the Phase 2 commit and remote tracking state from Git output, then record its hash at the next checkpoint.
 
 ## Technical decisions and evidence
 
@@ -53,17 +56,27 @@ The first endpoint `GET /health` is deliberately a liveness check, not a full de
 | LLM integration | Local structured REST API response verified | Explain why schema validity is separate from semantic correctness |
 | Semantic retrieval | Real embedding vectors ranked by cosine similarity | Explain embeddings, vector size, and the meaning of similarity scores |
 | Knowledge governance | Qdrant excluded a draft document in a smoke test | Extend to user authorization and versioning during RAG implementation |
-| Persistence and APIs | Read-only database connection verified; application endpoint tests pending | Explain liveness versus readiness and validate the API contract |
+| Persistence and APIs | Read-only database connection verified; two health endpoint tests and live liveness check verified | Explain liveness versus readiness and validate the API contract |
+| Business requirements and solution design | Four Phase 2 design artifacts; requirements mapped to planned tests | Explain role boundaries, rule-driven decisions, state transitions, concurrency and why AI recommendations are not authority |
 
 The evidence shows completed technical checks. Independent understanding or mastery has not yet been assessed.
 
+## Phase 2 design baseline — December 22, 2026
+
+- [Business requirements](docs/business/business-requirements.md): 13 functional and 6 non-functional requirements, V1/V2 scope and draft operational policy.
+- [Domain model](docs/architecture/domain-model.md): authoritative SQL Server business records, versioned policy and knowledge, AI runs/reviews, Qdrant as a derived index and audit history.
+- [Application design](docs/architecture/application-design.md): modular monolith, proposed local JWT authentication/role and object-level authorization, explicit REST workflow commands, validated AI output and manual fallback.
+- [Requirements traceability](docs/testing/requirements-traceability.md): 37 unique planned test scenarios mapped to all 19 requirements. Coverage is a design check, not execution evidence.
+
+Design guardrails: SQL determines priority, routing and official state; analysts confirm AI recommendations; approved current knowledge must be rechecked in SQL; RAG may abstain; V1 does not implement real external remediation, full SLA calendars or scheduled escalation. Use synthetic data. Design choices will be reviewed and tested during implementation. No ServiceFlowAI database or business API migration has yet been executed.
+
 ## Next exact steps
 
-1. Extract the starter files into the current repository root (do not overwrite the Git directory).
-2. From the repository root: `cd backend`; `py -3.14 -m venv .venv`; `.venv\Scripts\activate.bat`.
-3. Run `python -m pip install --only-binary=:all: -r requirements-dev.txt`; `python -m pip check`; `python -m pytest -q`; `python -m ruff check .`.
-4. Run `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. In another terminal, run `curl http://127.0.0.1:8000/health`.
-5. Share actual results before marking the milestone complete. Lock the resolved dependencies and update this checkpoint before the first commit.
+1. Verify the four Phase 2 document paths and changes to README/checkpoint. Stage only these six files; run `git diff --cached --check`, `git diff --cached --stat` and review the staged content.
+2. Commit the design baseline and push to origin/main. Verify clean status and matching local/remote-tracking commit; record the observed commit hash at the next checkpoint.
+3. Start Phase 3.1: recheck local SQL Server connection, inspect existing application settings, define separate ServiceFlowAI and disposable test databases and plan the initial Alembic migrations. Do not modify databases from Projects 1–4.
+4. Implement and execute the first migration and repeatable synthetic identity/policy seed, checking database identity, constraints and rollback on the disposable database before advancing.
+5. Phase 3.2: implement authenticated incident intake, authorized reads, guarded lifecycle commands and transactional audit. Add and execute requirements-linked tests before Phase 4.
 
 ### Phase 1 validation — December 22, 2026
 
@@ -75,6 +88,7 @@ The evidence shows completed technical checks. Independent understanding or mast
 - GET /health returned the expected service name, version and status.
 - Swagger UI and OpenAPI documentation verified in the browser.
 - Known maintenance item: Starlette TestClient deprecation warning concerning HTTPX.
-- GitHub publication pending.
+- Python dependency consistency: no broken requirements; Windows dependency versions captured in `backend/requirements-lock-windows.txt`.
+- GitHub publication: commit `0aec01b` on `main`, with user-verified clean synced status.
 
 The health endpoint verifies application liveness only, not database or AI-service readiness.
