@@ -18,8 +18,8 @@ The intended solution combines an incident-management API and interface, determi
 |-|-|
 |Phase 0 — Environment and feasibility checks|Verified on the developer's Windows environment|
 |Phase 1 — Repository and application foundation|Implemented, locally verified and published (`0aec01b`)|
-|Phase 2 — Business requirements and solution design|Design baseline documented; business implementation not started|
-|Phase 3 — Application core and data model|Planned|
+|Phase 2 — Business requirements and solution design|Published design baseline (`f117425`)|
+|Phase 3 — Application core and data model|In progress: Phase 3.1 database foundation implemented and locally verified; authentication and incident APIs next|
 |Phase 4 — Business rules and workflow automation|Planned|
 |Phase 5 — LLM integration and intelligent triage|Planned|
 |Phase 6 — Knowledge management and RAG|Planned|
@@ -50,7 +50,7 @@ The system will begin as a modular monolith. AI recommendations must be validate
 - [Application architecture and API contracts](docs/architecture/application-design.md) — modular backend, authorization, workflow endpoints and local AI integration boundaries.
 - [Requirements traceability and acceptance test plan](docs/testing/requirements-traceability.md) — 13 functional and 6 non-functional requirements mapped to 37 planned test scenarios.
 
-The Phase 2 documents define the proposed implementation and acceptance baseline. They are design artifacts, not evidence that the business features or acceptance tests have been implemented or passed. Phase 3 begins with a separate ServiceFlowAI SQL Server database, migrations and the authenticated incident API.
+The Phase 2 documents define the proposed implementation and acceptance baseline. They are design artifacts, not evidence that the business features or acceptance tests have been implemented or passed. Phase 3.1 has established the database foundation; the authenticated incident API remains planned.
 
 ## Initial backend setup (Windows CMD)
 
@@ -91,7 +91,46 @@ The Windows dependency lock records the resolved dependencies verified under Pyt
 | OpenAPI / Swagger UI | Successfully verified |
 | GitHub publication | Commit `0aec01b` on `main` |
 
-Known maintenance item: Starlette TestClient reported an HTTPX deprecation warning. The initial application foundation has been implemented and validated locally; business workflows, database persistence, AI integration and frontend functionality remain planned.
+Known maintenance item: Starlette TestClient reported an HTTPX deprecation warning. The initial application foundation has been implemented and validated locally; At that milestone, business workflows, database persistence, AI integration and frontend functionality remained planned.
+
+## Phase 3.1 — Database foundation and repeatable policy setup
+
+Implemented and verified locally: separate development/test databases, validated configuration, SQLAlchemy ORM models, first Alembic revision and transactional synthetic identity/policy seeding. The application uses Windows integrated authentication for the local database connection. This is not yet application-user authentication.
+
+From the repository root, after completing the Python setup above:
+
+```cmd
+sqlcmd -S .\SQLEXPRESS -d master -E -C -b -i database\01_create_databases.sql
+if not exist .env copy .env.example .env
+git check-ignore .env
+cd backend
+python -m app.db.check
+python -m alembic -x target=test upgrade head
+python -m alembic -x target=development upgrade head
+python -m alembic -x target=test check
+python -m alembic -x target=development check
+python -m app.db.seed --target test
+python -m app.db.seed --target development
+python -m app.db.check_integrity
+python -m pytest -q
+python -m ruff check .
+```
+
+The development seed prompts for unique local demonstration passwords for new accounts. Do not commit or publish them. The test seed uses generated secrets. Repeat a seed to verify zero additional records; existing identities and published policies are not silently overwritten. The negative integrity checker is restricted to the initially seeded isolated test database.
+
+The local certificate-trust setting is a development exception, not a recommended production TLS configuration. No production deployment has been validated.
+
+| Phase 3.1 validation | Result |
+| --- | --- |
+| Both database connections | Verified |
+| Schema revision | 0001_identity_policy, installed in both databases |
+| Test schema rollback and re-upgrade | Passed against empty test schema |
+| Seed records | 26 per database; repeated seed created 0 new records |
+| Negative SQL integrity checks | 5 passed; persistent row counts unchanged |
+| Automated regression | 16 passed; one recorded deprecation warning |
+| Ruff code quality | All checks passed |
+
+Full observed results: [Phase 3.1 verification](docs/testing/phase-3-1-validation.md). Authentication and incident workflow implementation is the next milestone.
 
 ## Project continuity
 

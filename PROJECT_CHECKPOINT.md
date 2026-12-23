@@ -1,7 +1,7 @@
 # PROJECT_CHECKPOINT — Project 5: ServiceFlow AI
 
-**Last recorded:** 2026-12-22
-**Current milestone:** Phase 2 — design baseline; next: Phase 3.1 database foundation
+**Last recorded:** 2026-12-23
+**Current milestone:** Phase 3.1 — database foundation locally verified; Phase 3.2 authentication next
 **Repository:** https://github.com/rahulm7-code/ai-enterprise-service-management
 **Branch:** main
 
@@ -34,11 +34,15 @@ Project 5 is independent of the Fabric dependency. It is intended as a governed 
 - [x] Record actual results and resolved dependency lock.
 - [x] Create first commit, push, and verify GitHub publication.
 - [x] Phase 2: business requirements, domain model, application/API design and acceptance traceability prepared.
-- [ ] Confirm Phase 2 staged file list, review Git diff and publish baseline.
-- [ ] Phase 3.1: database foundation, configuration, migrations and repeatable seeds.
+- [x] Confirm Phase 2 staged file list, review Git diff and publish baseline (`f117425`).
+- [x] Phase 3.1.1: provision dedicated development and test databases.
+- [x] Phase 3.1.2: verify configuration and application connections to both databases.
+- [x] Phase 3.1.3: initial identity/policy revision deployed; rollback/re-upgrade verified on test.
+- [x] Phase 3.1.4: repeatable identity/policy seeds and SQL integrity tests verified.
+- [ ] Publish Phase 3.1 and verify the clean remote-tracking state.
 - [ ] Phase 3.2: authenticated incident API, lifecycle and audit.
 
-Phase 1 publication verified by the developer's push and clean synced status: `0aec01b` on `main`. The Phase 2 design documents define proposed V1 behavior; no business implementation or test pass is claimed. Confirm the Phase 2 commit and remote tracking state from Git output, then record its hash at the next checkpoint.
+Phase 1 publication verified by the developer's push and clean synced status: `0aec01b` on `main`. The Phase 2 design documents define proposed V1 behavior; no business implementation or test pass is claimed. Phase 2 publication verified by the developer: `f117425` on `main`, clean working tree and origin/main synchronized.
 
 ## Technical decisions and evidence
 
@@ -56,7 +60,7 @@ The first endpoint `GET /health` is deliberately a liveness check, not a full de
 | LLM integration | Local structured REST API response verified | Explain why schema validity is separate from semantic correctness |
 | Semantic retrieval | Real embedding vectors ranked by cosine similarity | Explain embeddings, vector size, and the meaning of similarity scores |
 | Knowledge governance | Qdrant excluded a draft document in a smoke test | Extend to user authorization and versioning during RAG implementation |
-| Persistence and APIs | Read-only database connection verified; two health endpoint tests and live liveness check verified | Explain liveness versus readiness and validate the API contract |
+| Persistence and APIs | Dedicated development/test databases, ORM mappings, migration and seed checks verified; API liveness verified | Explain liveness versus readiness and validate the API contract |
 | Business requirements and solution design | Four Phase 2 design artifacts; requirements mapped to planned tests | Explain role boundaries, rule-driven decisions, state transitions, concurrency and why AI recommendations are not authority |
 
 The evidence shows completed technical checks. Independent understanding or mastery has not yet been assessed.
@@ -68,15 +72,33 @@ The evidence shows completed technical checks. Independent understanding or mast
 - [Application design](docs/architecture/application-design.md): modular monolith, proposed local JWT authentication/role and object-level authorization, explicit REST workflow commands, validated AI output and manual fallback.
 - [Requirements traceability](docs/testing/requirements-traceability.md): 37 unique planned test scenarios mapped to all 19 requirements. Coverage is a design check, not execution evidence.
 
-Design guardrails: SQL determines priority, routing and official state; analysts confirm AI recommendations; approved current knowledge must be rechecked in SQL; RAG may abstain; V1 does not implement real external remediation, full SLA calendars or scheduled escalation. Use synthetic data. Design choices will be reviewed and tested during implementation. No ServiceFlowAI database or business API migration has yet been executed.
+Design guardrails: SQL determines priority, routing and official state; analysts confirm AI recommendations; approved current knowledge must be rechecked in SQL; RAG may abstain; V1 does not implement real external remediation, full SLA calendars or scheduled escalation. Use synthetic data. Design choices will be reviewed and tested during implementation. The initial identity and policy schema is installed; incident and AI business APIs are not implemented.
+
+## Phase 3.1.1 — Database provisioning evidence
+
+- SQL Server instance: MSI\SQLEXPRESS, using Windows authentication.
+- Database creation permission confirmed; neither target existed during preflight.
+- Executed `database/01_create_databases.sql` with SQLCMD.
+- Verified ServiceFlowAI and ServiceFlowAI_Test both ONLINE, compatibility level 170.
+- This was the provisioning-only milestone; subsequent Phase 3.1 schema and seed evidence follows.
+
+## Phase 3.1 closeout — December 23, 2026
+
+- Both dedicated databases ONLINE at compatibility level 170; SQLAlchemy connection identity checked.
+- Initial Alembic revision 0001_identity_policy applied to both; schema comparison detected no new upgrade operations in either.
+- Empty test schema downgraded and re-upgraded successfully; development was not downgraded.
+- Both databases contain 26 seeded records: 4 users, 4 support teams, 1 active policy, 9 priority rules, 4 routing rules and 4 SLA targets.
+- Second seed in each environment created zero new records and did not update existing users or policy.
+- Five negative SQL Server constraint checks rejected invalid data; rollback preserved all six test table row counts.
+- 16 Pytest tests passed in 1.00s; Ruff clean; known existing Starlette/HTTPX warning remains.
+- See [Phase 3.1 verification](docs/testing/phase-3-1-validation.md) for commands, scope and observed results.
 
 ## Next exact steps
 
-1. Verify the four Phase 2 document paths and changes to README/checkpoint. Stage only these six files; run `git diff --cached --check`, `git diff --cached --stat` and review the staged content.
-2. Commit the design baseline and push to origin/main. Verify clean status and matching local/remote-tracking commit; record the observed commit hash at the next checkpoint.
-3. Start Phase 3.1: recheck local SQL Server connection, inspect existing application settings, define separate ServiceFlowAI and disposable test databases and plan the initial Alembic migrations. Do not modify databases from Projects 1–4.
-4. Implement and execute the first migration and repeatable synthetic identity/policy seed, checking database identity, constraints and rollback on the disposable database before advancing.
-5. Phase 3.2: implement authenticated incident intake, authorized reads, guarded lifecycle commands and transactional audit. Add and execute requirements-linked tests before Phase 4.
+1. Stage only Phase 3.1 implementation and documentation files. Run git diff --cached --check, review the staged file list (no .env, passwords, model files or database backups), commit and push.
+2. Verify clean synced main and record the observed Phase 3.1 commit hash at the next checkpoint.
+3. Phase 3.2.1: implement bounded local JWT authentication, service-side password verification and role/object authorization boundaries, with tests and negative cases. No authentication credentials in Git.
+4. Phase 3.2.2–3.2.4: implement incident schema migration, APIs, guarded lifecycle commands and transactional audit. Verify requirements-linked tests before Phase 4.
 
 ### Phase 1 validation — December 22, 2026
 
