@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -22,6 +23,8 @@ class Settings(BaseSettings):
     sql_server: str = r".\SQLEXPRESS"
     sql_odbc_driver: Literal["ODBC Driver 18 for SQL Server"] = "ODBC Driver 18 for SQL Server"
     sql_trust_server_certificate: bool = False
+
+    auth_jwt_secret: SecretStr | None = None
 
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_chat_model: str = "qwen3:4b"

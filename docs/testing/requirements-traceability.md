@@ -3,13 +3,13 @@
 | Attribute | Value |
 | --- | --- |
 | Document | QA-001 |
-| Date | 2026-12-22 |
-| Status | Proposed test baseline; business tests not yet executed |
+| Date | 2026-12-22 baseline; 2026-12-24 execution update |
+| Status | Phase 3.2 local evidence recorded; AI, UI and delivery acceptance pending |
 | Related | [Business requirements](../business/business-requirements.md), [Domain model](../architecture/domain-model.md), [Application design](../architecture/application-design.md) |
 
 ## 1. Purpose and evidence rules
 
-This matrix links every business and non-functional requirement to concrete verification. It separates what the application ought to do from what has actually been tested. All FR/NFR rows are PLANNED; an installed dependency, a model smoke test or a written test scenario does not establish a passing business requirement.
+This matrix links every business and non-functional requirement to concrete verification. It separates what the application ought to do from what has actually been tested. The original scenario tables preserve the planned acceptance baseline. Section 9 records scoped executed evidence; an installed dependency, a model smoke test or a written scenario alone does not establish a passing business requirement.
 
 Phase 1 evidence (already verified locally by the user): two health-related Pytest tests passed; Ruff passed; pip check passed; a running Uvicorn server returned `GET /health` with status ok, service serviceflow-api and version 0.1.0. A Starlette TestClient deprecation warning was recorded. Foundation published as commit `0aec01b`. These results are not substitutes for the tests below.
 
@@ -117,4 +117,46 @@ Compare deterministic rule-based triage with model classification, and simple ke
 
 At each implementation increment: identify applicable requirement/test IDs; implement the smallest coherent behavior; run tests; investigate failures; record actual evidence (date, command, environment, outcome, commit, caveats) in the checkpoint or appropriate test report; update requirement status only according to evidence. Use PLANNED, IMPLEMENTED_UNVERIFIED, VERIFIED or FAILED/BLOCKED with a reason. Add regression tests when defects are fixed.
 
-Phase 2 exits with a reviewed requirements baseline, data model, application/API design and this traceability plan committed to Git. Phase 3 starts with database settings and migrations, not with model automation. None of the functional/business acceptance scenarios in this document has been executed at the design stage.
+Phase 2 exits with a reviewed requirements baseline, data model, application/API design and this traceability plan committed to Git. Phase 3 starts with database settings and migrations, not with model automation. No functional/business scenarios were executed at the original design stage; the Phase 3.2 update below records subsequent results.
+
+## 9. Phase 3.2 execution evidence — 2026-12-24
+
+Environment: Windows/Python 3.14.10, local SQL Server 2025 Express and ODBC 18;
+revision 0002_incident_foundation in development/test. 98 Pytest cases passed in
+1.74s; Ruff passed; one known Starlette/HTTPX deprecation warning. Both live incident
+and lifecycle suites passed. These are locally reported results, not CI results or a
+production certification. Live business mutations were observed inside rollback-only
+test transactions. The development authentication check used real locally seeded demo users.
+
+Status labels in this update apply to the **specified scenario scope**, not necessarily to
+the entire compound requirement. PARTIAL means a verified subset with residual acceptance
+conditions. All scenarios not listed here retain PLANNED status.
+
+| Test ID | Status | Observed evidence and residual scope |
+| --- | --- | --- |
+| T-FR01-01 | VERIFIED | Development login/me for all roles, invalid credentials 401, automated token/signature/expiry/user tests. |
+| T-FR01-02 | PARTIAL | Other employee detail/comment/related link 404, staff-only access and employee triage denied. AI/knowledge and expanded privileged-route negative cases remain. |
+| T-FR02-01 | VERIFIED (local fixture) | HTTP 201, two distinct incidents with server-derived owner/reference, NEW, provisional P3, UTC dates and version 1; SQL rows observed in outer test transaction. |
+| T-FR02-02 | VERIFIED | Invalid text/enums and forged requester/priority rejected; no extra records or audit mutations. |
+| T-FR03-01 | VERIFIED | Two ownership-scoped employee queues, shared staff queue, status/category/team filters and pagination. |
+| T-FR03-02 | VERIFIED | Author and version recorded; stale version rejected; RESOLVED reopen request left state unchanged; CLOSED and foreign comments denied. |
+| T-FR04-01 | VERIFIED (local fixture) | Valid HTTP command sequence NEW through CLOSED; 18 ordered material audit events including two resolutions and reopen. |
+| T-FR04-02 | VERIFIED (sequential) | Stale version, invalid states, inactive team, unreviewed priority, missing override/reassignment reason and prohibited role rejected. Actual racing-write test pending. |
+| T-FR04-03 | VERIFIED | Missing confirmed evidence/reopen reason 422; analyst reopen retained prior resolution; CLOSED terminal. |
+| T-FR05-01 | VERIFIED | 9/9 independent BR-001 matrix expectations compared to SQL policy output. |
+| T-FR05-02 | PARTIAL | Provisional P3/review flag, UNKNOWN rejected as verified input, assignment blocked before review, forged priority rejected. AI output validation remains planned. |
+| T-FR07-01 | PARTIAL | 4/4 routing categories verified; triage did not auto-assign; explicit override/reassignment captured reason. AI accept/edit/reject remains planned. |
+| T-FR08-01 | PARTIAL | All four elapsed targets compared to original UTC creation in live suite. Fixed-clock boundary examples remain Phase 4. |
+| T-FR08-02 | PARTIAL | Re-triage recalculated from original creation/pinned policy; separate resolution timestamps, reopen retained due and history. Explicit old/new deadline audit verification and retired-policy scenario remain. |
+| T-FR12-01 | PARTIAL | Six creation/comment and 18 lifecycle events in separate fixtures; actor, version and correlation data; redacted staff history. Knowledge and AI events not implemented. |
+| T-FR12-02 | PARTIAL | Real SQL audit CHECK failure after insert and separate workflow UPDATE rolled back test transactions; staff audit read verified. Production outage durability and later audit mutation negative cases not claimed. |
+| T-NFR01-01 | PARTIAL | Local token and direct API permission cases passed. Future AI/knowledge/UI routes require their own negative tests. |
+| T-NFR01-02 | PARTIAL | Synthetic fixtures, ignored environment configuration established; final staged file review pending. |
+| T-NFR04-01 | PARTIAL | Incident audit metadata allowlist and staff-only resolution evidence verified. Model/prompt/source/latency audit not implemented. |
+| T-NFR06-01 | PARTIAL | Dedicated SQL schemas, migration downgrade/re-upgrade and repeat seed verified; fresh-clone reproduction remains to be independently checked. |
+| T-NFR06-02 | PARTIAL | Local documented regression/lint passed; independent CI/container validation remains planned. |
+
+Primary execution records: [incident API](phase-3-2-3-incident-api-validation.md),
+[lifecycle and policy](phase-3-2-4-lifecycle-validation.md), and
+[project checkpoint](../../PROJECT_CHECKPOINT.md). Phase 3.2 publication and commit SHA
+will be confirmed separately; latest confirmed published milestone remains 2cdb1d9.

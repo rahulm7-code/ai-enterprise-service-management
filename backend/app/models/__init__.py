@@ -8,8 +8,13 @@ from app.models.identity_policy import (
     SupportTeam,
     User,
 )
+from app.models.incidents import AuditEvent, Incident, IncidentComment, IncidentResolution
 
 __all__ = [
+    "AuditEvent",
+    "Incident",
+    "IncidentComment",
+    "IncidentResolution",
     "PolicyVersion",
     "PriorityRule",
     "RoutingRule",

@@ -1,7 +1,7 @@
 # PROJECT_CHECKPOINT — Project 5: ServiceFlow AI
 
-**Last recorded:** 2026-12-23
-**Current milestone:** Phase 3.1 — database foundation locally verified; Phase 3.2 authentication next
+**Last recorded:** 2026-12-24
+**Current milestone:** Phase 3.2 — locally verified; publication pending, then Phase 4
 **Repository:** https://github.com/rahulm7-code/ai-enterprise-service-management
 **Branch:** main
 
@@ -39,8 +39,14 @@ Project 5 is independent of the Fabric dependency. It is intended as a governed 
 - [x] Phase 3.1.2: verify configuration and application connections to both databases.
 - [x] Phase 3.1.3: initial identity/policy revision deployed; rollback/re-upgrade verified on test.
 - [x] Phase 3.1.4: repeatable identity/policy seeds and SQL integrity tests verified.
-- [ ] Publish Phase 3.1 and verify the clean remote-tracking state.
-- [ ] Phase 3.2: authenticated incident API, lifecycle and audit.
+- [x] Publish Phase 3.1 and verify the clean remote-tracking state (2cdb1d9).
+- [x] Phase 3.2.1: local authentication and role enforcement verified.
+- [x] Phase 3.2.2: incident schema, reversible test migration and development deployment verified.
+- [x] Phase 3.2.3: authenticated intake, list, detail, comments and transactional audit verified.
+- [x] Phase 3.2.4: guarded lifecycle commands, deterministic policy decisions and staff history verified.
+- [x] Phase 3.2: authenticated incident API, lifecycle and audit verified locally.
+- [ ] Publish Phase 3.2 and confirm commit plus clean synchronized working tree.
+- [ ] Phase 4: operational SLA monitoring and additional policy/concurrency verification.
 
 Phase 1 publication verified by the developer's push and clean synced status: `0aec01b` on `main`. The Phase 2 design documents define proposed V1 behavior; no business implementation or test pass is claimed. Phase 2 publication verified by the developer: `f117425` on `main`, clean working tree and origin/main synchronized.
 
@@ -61,7 +67,9 @@ The first endpoint `GET /health` is deliberately a liveness check, not a full de
 | Semantic retrieval | Real embedding vectors ranked by cosine similarity | Explain embeddings, vector size, and the meaning of similarity scores |
 | Knowledge governance | Qdrant excluded a draft document in a smoke test | Extend to user authorization and versioning during RAG implementation |
 | Persistence and APIs | Dedicated development/test databases, ORM mappings, migration and seed checks verified; API liveness verified | Explain liveness versus readiness and validate the API contract |
-| Business requirements and solution design | Four Phase 2 design artifacts; requirements mapped to planned tests | Explain role boundaries, rule-driven decisions, state transitions, concurrency and why AI recommendations are not authority |
+| Business requirements and solution design | Four Phase 2 design artifacts and Phase 3.2 evidence mapping | Explain how a requirement maps to a service guard and observed test result |
+| Enterprise API security and workflow | 98 tests; live role/ownership guards, full incident lifecycle, version conflicts and transactional audit verified | Reproduce a rejected request; explain why an audit failure must roll back a business change |
+| Deterministic policy and SLA targets | All nine priority cells and four routes verified in SQL; original UTC creation and policy pinned | Trace an impact/urgency change through the policy lookup and deadline calculation |
 
 The evidence shows completed technical checks. Independent understanding or mastery has not yet been assessed.
 
@@ -72,7 +80,7 @@ The evidence shows completed technical checks. Independent understanding or mast
 - [Application design](docs/architecture/application-design.md): modular monolith, proposed local JWT authentication/role and object-level authorization, explicit REST workflow commands, validated AI output and manual fallback.
 - [Requirements traceability](docs/testing/requirements-traceability.md): 37 unique planned test scenarios mapped to all 19 requirements. Coverage is a design check, not execution evidence.
 
-Design guardrails: SQL determines priority, routing and official state; analysts confirm AI recommendations; approved current knowledge must be rechecked in SQL; RAG may abstain; V1 does not implement real external remediation, full SLA calendars or scheduled escalation. Use synthetic data. Design choices will be reviewed and tested during implementation. The initial identity and policy schema is installed; incident and AI business APIs are not implemented.
+Design guardrails: SQL determines priority, routing and official state; analysts confirm AI recommendations; approved current knowledge must be rechecked in SQL; RAG may abstain; V1 does not implement real external remediation, full SLA calendars or scheduled escalation. Use synthetic data. Design choices will be reviewed and tested during implementation. Identity, policy and incident schemas are installed; intake and comments are verified. Lifecycle and deterministic policy services are now verified locally. AI business APIs are not implemented.
 
 ## Phase 3.1.1 — Database provisioning evidence
 
@@ -93,12 +101,79 @@ Design guardrails: SQL determines priority, routing and official state; analysts
 - 16 Pytest tests passed in 1.00s; Ruff clean; known existing Starlette/HTTPX warning remains.
 - See [Phase 3.1 verification](docs/testing/phase-3-1-validation.md) for commands, scope and observed results.
 
+## Phase 3.2.1 authentication evidence — December 24, 2026
+
+- Local JWT signing secret initialized in the ignored local environment file; not displayed.
+- Ruff clean; 39 Pytest tests passed in 1.80s; existing Starlette warning remains.
+- Live SQL-backed check: missing credentials and wrong password returned 401.
+- Employee, analyst and manager login and identity endpoints returned 200.
+- Support-team access returned 403 for employee and 200 for analyst and manager.
+- Authentication/role checks verified; object-level incident ownership and lifecycle access are not yet implemented.
+- Latest user-confirmed published revision is 2cdb1d9; authentication is not yet confirmed published.
+
+## Phase 3.2.2 closeout — December 24, 2026
+
+- Revision 0002_incident_foundation adds incidents, incident_comments, incident_resolutions and
+  audit_events; both test and development now report head, 11 tables and no new upgrade operations.
+- Four-table insert and provisional defaults validated; six named FK/CHECK failures rejected.
+  Rollback preserved zero rows across the four incident tables in test.
+- Test-only downgrade to 0001 preserved 26 identity/policy records (4/4/1/9/4/4); re-upgrade and
+  repeat constraint checks passed. Development was upgraded only, not downgraded.
+- Ruff clean; 43 regression tests passed in 1.41s, with the existing Starlette warning.
+- After development deployment, missing/wrong credentials returned 401; all three role logins
+  and identity checks returned 200; team endpoint returned 403 for employee and 200 for support roles.
+  Live SQL-backed authentication and role enforcement passed.
+- Latest confirmed published commit remains 2cdb1d9. Phase 3.2 local work is not yet confirmed published.
+
+## Phase 3.2.3 closeout — December 24, 2026
+
+- Patch applied successfully. Ruff clean; 68 Pytest tests passed in 1.55s, one existing warning.
+- Live check authenticated actual seeded SQL users through test-audience JWTs. Employee intake,
+  ownership-scoped list/detail, staff queue and pagination, related CLOSED ticket, and clarifications
+  all passed. Forged requester/priority 422; unauthenticated 401; staff intake 403;
+  foreign ticket detail/related/comment 404; stale version and invalid state 409.
+- Requester RESOLVED reopen request stored without changing state; CLOSED comment rejected;
+  category/team filtering, internal evidence exclusion and server-controlled provisional P3 passed.
+- Six audit events matched three creation and three comment mutations; no extra rejected-operation
+  records. All rollback-only fixtures removed. A real named SQL audit CHECK failure rolled back
+  an incident insert in a separate actual session. Final live API check reported PASS.
+- Latest confirmed GitHub commit remains 2cdb1d9. Phase 3.2 local changes not yet confirmed published.
+
+## Phase 3.2.4 closeout — December 24, 2026
+
+- Ruff clean; 98 Pytest tests passed in 1.74s with the existing Starlette/HTTPX deprecation warning.
+- Live SQL-backed lifecycle check passed: 9/9 priority combinations, 4/4 category routing,
+  policy-pinned deadlines from intake, triage distinct from assignment and active-ticket re-triage.
+- Verified role/state guards (403/409), stale version 409, missing evidence/reopen reason 422,
+  reviewed priority and active team requirements, reasoned assignment override and reassignment.
+- Full NEW → ASSIGNED → IN_PROGRESS → RESOLVED → IN_PROGRESS → RESOLVED → CLOSED cycle
+  through actual APIs; earlier resolution retained, CLOSED terminal, original deadline preserved
+  on reopen/close, protected staff evidence and paginated redacted audit.
+- Lifecycle success fixture: one incident, two resolutions and 18 material audit events with
+  versions 1–18, no rejected-operation additions. Test fixtures rolled back. Separate real SQL
+  audit JSON CHECK failure after workflow UPDATE mapped to 503 and rolled back that test
+  transaction. This is isolated test evidence, not production outage or simultaneous-write testing.
+- Re-ran live incident API check: all prior ownership, intake, comments, forged fields, stale
+  version, related-ticket, rollback and audit cases passed.
+- Test and development remain on 0002_incident_foundation; no new migration or dependency needed.
+- [Incident API verification](docs/testing/phase-3-2-3-incident-api-validation.md) and
+  [lifecycle verification](docs/testing/phase-3-2-4-lifecycle-validation.md) record observed evidence.
+  [Traceability](docs/testing/requirements-traceability.md) distinguishes scoped passes from future
+  compound AI, UI, concurrency, release and operational acceptance criteria.
+- Phase 3.2 implementation locally verified. Publication has not yet been confirmed; latest
+  confirmed pushed commit is 2cdb1d9.
+
 ## Next exact steps
 
-1. Stage only Phase 3.1 implementation and documentation files. Run git diff --cached --check, review the staged file list (no .env, passwords, model files or database backups), commit and push.
-2. Verify clean synced main and record the observed Phase 3.1 commit hash at the next checkpoint.
-3. Phase 3.2.1: implement bounded local JWT authentication, service-side password verification and role/object authorization boundaries, with tests and negative cases. No authentication credentials in Git.
-4. Phase 3.2.2–3.2.4: implement incident schema migration, APIs, guarded lifecycle commands and transactional audit. Verify requirements-linked tests before Phase 4.
+1. Apply closeout documentation patch. Review staged paths/stat and ensure no .env, credentials,
+   local virtual environment, DB data, tokens, model blobs or logs enter Git.
+2. Commit and push Phase 3.2; record actual commit and clean synchronized state only after verification.
+3. Phase 4: operational SLA status/monitoring (provisional, on-track, approaching, breached,
+   met/missed), define time/clock boundaries and verify additional policy/audit cases,
+   including a true two-session concurrency scenario; do not duplicate the verified rule service.
+4. Phase 5: local Ollama integration, schema-constrained triage recommendations, evaluation,
+   stale-safe human review and manual fallback, with AI output separated from official state.
+5. Phase 6: approved knowledge versions, Qdrant integration and grounded RAG.
 
 ### Phase 1 validation — December 22, 2026
 
