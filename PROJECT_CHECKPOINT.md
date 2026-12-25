@@ -1,7 +1,7 @@
 # PROJECT_CHECKPOINT — Project 5: ServiceFlow AI
 
-**Last recorded:** 2026-12-24
-**Current milestone:** Phase 3.2 — locally verified; publication pending, then Phase 4
+**Last recorded:** 2026-12-25
+**Current milestone:** Phase 4 — locally verified; publication pending
 **Repository:** https://github.com/rahulm7-code/ai-enterprise-service-management
 **Branch:** main
 
@@ -45,8 +45,8 @@ Project 5 is independent of the Fabric dependency. It is intended as a governed 
 - [x] Phase 3.2.3: authenticated intake, list, detail, comments and transactional audit verified.
 - [x] Phase 3.2.4: guarded lifecycle commands, deterministic policy decisions and staff history verified.
 - [x] Phase 3.2: authenticated incident API, lifecycle and audit verified locally.
-- [ ] Publish Phase 3.2 and confirm commit plus clean synchronized working tree.
-- [ ] Phase 4: operational SLA monitoring and additional policy/concurrency verification.
+- [x] Publish Phase 3.2 and confirm commit plus clean synchronized working tree (256a0ce).
+- [x] Phase 4: operational SLA monitoring, concurrency and policy isolation verified.
 
 Phase 1 publication verified by the developer's push and clean synced status: `0aec01b` on `main`. The Phase 2 design documents define proposed V1 behavior; no business implementation or test pass is claimed. Phase 2 publication verified by the developer: `f117425` on `main`, clean working tree and origin/main synchronized.
 
@@ -160,20 +160,14 @@ Design guardrails: SQL determines priority, routing and official state; analysts
   [lifecycle verification](docs/testing/phase-3-2-4-lifecycle-validation.md) record observed evidence.
   [Traceability](docs/testing/requirements-traceability.md) distinguishes scoped passes from future
   compound AI, UI, concurrency, release and operational acceptance criteria.
-- Phase 3.2 implementation locally verified. Publication has not yet been confirmed; latest
-  confirmed pushed commit is 2cdb1d9.
+- Phase 3.2 implementation locally verified and published: 256a0ce (main and origin/main),
+  clean synchronized working tree confirmed by developer on December 24, 2026.
 
 ## Next exact steps
 
-1. Apply closeout documentation patch. Review staged paths/stat and ensure no .env, credentials,
-   local virtual environment, DB data, tokens, model blobs or logs enter Git.
-2. Commit and push Phase 3.2; record actual commit and clean synchronized state only after verification.
-3. Phase 4: operational SLA status/monitoring (provisional, on-track, approaching, breached,
-   met/missed), define time/clock boundaries and verify additional policy/audit cases,
-   including a true two-session concurrency scenario; do not duplicate the verified rule service.
-4. Phase 5: local Ollama integration, schema-constrained triage recommendations, evaluation,
-   stale-safe human review and manual fallback, with AI output separated from official state.
-5. Phase 6: approved knowledge versions, Qdrant integration and grounded RAG.
+1. Publish Phase 4 and verify GitHub synchronization.
+2. Begin Phase 5: Ollama integration and intelligent incident triage.
+3. Continue with Phase 6: knowledge management and RAG.
 
 ### Phase 1 validation — December 22, 2026
 
@@ -189,3 +183,19 @@ Design guardrails: SQL determines priority, routing and official state; analysts
 - GitHub publication: commit `0aec01b` on `main`, with user-verified clean synced status.
 
 The health endpoint verifies application liveness only, not database or AI-service readiness.
+
+## Phase 4 closeout — 2026-12-25
+
+- 120 automated tests passed in 3.57s; Ruff passed.
+- All six SLA states and live SQL monitoring verified.
+- Independent SQL sessions 81 and 91 produced one successful
+  update and one STALE_VERSION conflict.
+- Winning state, policy, SLA deadline and audit integrity preserved.
+- Historical policy isolation, draft exclusion and revised routing verified.
+- Original test policy records restored; synthetic fixtures removed.
+- No new database migration or dependency required.
+- Existing Starlette/HTTPX deprecation warning remains.
+- Phase 4 locally verified; publication pending.
+
+Next milestone: Phase 5 — Ollama integration, structured AI triage
+recommendations, human review and manual fallback.

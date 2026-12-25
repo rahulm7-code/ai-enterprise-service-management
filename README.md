@@ -20,7 +20,7 @@ The implemented backend handles incident intake, triage, assignment, investigati
 |Phase 1 — Repository and application foundation|Implemented, locally verified and published (`0aec01b`)|
 |Phase 2 — Business requirements and solution design|Published design baseline (`f117425`)|
 |Phase 3 — Application core and data model|Implemented and locally verified: SQL persistence, authentication, manual workflow and audit|
-|Phase 4 — Business rules and workflow automation|Core priority/routing/SLA rules verified in Phase 3.2; operational monitoring and concurrency tests next|
+|Phase 4 — Business rules and workflow automation|Implemented and locally verified: SLA monitoring, concurrency and policy isolation|
 |Phase 5 — LLM integration and intelligent triage|Planned|
 |Phase 6 — Knowledge management and RAG|Planned|
 |Phase 7 — AI evaluation and governance|Planned|
@@ -225,8 +225,7 @@ See [incident API verification](docs/testing/phase-3-2-3-incident-api-validation
 ### Deliberate boundaries
 
 This is a local, synthetic-data demonstrator. Initial elapsed-time resolution targets are not
-business-calendar SLAs or automated escalation. Sequential stale-version tests are not proof of
-simultaneous racing writes. The live integration checks use rollback-only test fixtures, not
+business-calendar SLAs or automated escalation. Phase 4 verifies competing triage updates through independent SQL sessions, not general production concurrency or load. The live integration checks use rollback-only test fixtures, not
 production durability or load testing. Local JWT authentication is not enterprise SSO. Ollama,
 Qdrant and AI governance feasibility checks are not yet part of the incident API; a model cannot
 make official decisions in the verified backend. Frontend, AI evaluation, containers and CI/CD
@@ -235,3 +234,34 @@ remain planned.
 ## Project continuity
 
 See [PROJECT_CHECKPOINT.md](PROJECT_CHECKPOINT.md) for verified progress, planned releases, decisions, and the next development step.
+
+## Phase 4 — Operational SLA monitoring and policy integrity
+
+Implemented and locally verified:
+
+- Six operational SLA states and a 60-minute warning window.
+- Ownership-scoped SLA assessments and staff operational queues.
+- SQL filtering, pagination and SLA performance aggregation.
+- Independent-session optimistic concurrency verification.
+- Historical policy isolation and version-specific routing.
+- Transactional audit integrity.
+
+### Verification
+
+| Validation | Result |
+| --- | --- |
+| Automated tests | 120 passed |
+| Ruff | Passed |
+| Live SLA monitoring | Passed |
+| Concurrent updates | One success, one conflict |
+| Policy version isolation | Passed |
+| Synthetic fixture cleanup | Passed |
+
+Verification commands from the backend directory:
+
+- `python -m app.api.check_sla`
+- `python -m app.api.check_concurrency`
+- `python -m app.api.check_policy_versioning`
+
+Scheduled escalation, business calendars and AI-powered
+recommendations remain planned.

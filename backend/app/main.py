@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from app.api.v1.auth import router as auth_router
 from app.api.v1.incidents import router as incidents_router
 from app.api.v1.lifecycle import router as lifecycle_router
+from app.api.v1.sla import router as sla_router
 from app.api.v1.support_teams import router as support_teams_router
 from app.core.errors import ServiceError, error_response
 
@@ -64,3 +65,4 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(incidents_router, prefix="/api/v1")
 app.include_router(lifecycle_router, prefix="/api/v1")
 app.include_router(support_teams_router, prefix="/api/v1")
+app.include_router(sla_router, prefix="/api/v1")

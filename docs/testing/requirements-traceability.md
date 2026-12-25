@@ -160,3 +160,17 @@ Primary execution records: [incident API](phase-3-2-3-incident-api-validation.md
 [lifecycle and policy](phase-3-2-4-lifecycle-validation.md), and
 [project checkpoint](../../PROJECT_CHECKPOINT.md). Phase 3.2 publication and commit SHA
 will be confirmed separately; latest confirmed published milestone remains 2cdb1d9.
+
+## Phase 4 execution evidence — 2026-12-25
+
+| Requirement | Observed evidence |
+| --- | --- |
+| FR-01 / FR-03 | SLA ownership, staff-only access, filtering and pagination verified |
+| FR-04 | Competing SQL updates produced one success and one conflict |
+| FR-05 | Original and revised policy rules remained isolated |
+| FR-08 | Deadline boundaries and historical policy targets verified |
+| FR-12 | Winning mutation audited without duplicate events |
+| NFR-06 | 120 tests, Ruff and live SQL verification passed |
+
+Evidence is scoped to the local test scenarios. AI governance,
+production load testing and CI/CD remain planned.
